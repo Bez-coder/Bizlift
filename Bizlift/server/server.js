@@ -3,15 +3,18 @@ const { PrismaClient } = require("@prisma/client");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const cors = require("cors");
+const fs = require("fs");
 const sellRoutes = require("./src/routes/sell");
 require("dotenv").config();
 
 const prisma = new PrismaClient();
 const app = express();
 
+console.log('Working directory:', process.cwd());
+
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: "http://localhost:5176",
     credentials: true,
   })
 );
@@ -19,6 +22,9 @@ app.use(express.json());
 
 // ------------------ SIGNUP ------------------
 app.post("/signup", async (req, res) => {
+  // append body to log file (will throw if fails)
+  fs.appendFileSync('signup.log', 'body:' + JSON.stringify(req.body) + '\n');
+  console.log('Signup request body:', req.body);
   const { name, email, password } = req.body;
 
   try {
@@ -35,6 +41,7 @@ app.post("/signup", async (req, res) => {
     res.json({ message: "User created successfully", userId: user.id });
   } catch (err) {
     console.error("Signup error:", err);
+    fs.appendFileSync('signup.log', 'error:' + err + '\n');
     res.status(500).json({ error: "Server error" });
   }
 });
